@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Motores Eléctricos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .quiz-container {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .question {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .option {
+            display: block;
+            background: #eaf2f8;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .option:hover {
+            background: #d4e6f1;
+            border-color: #3498db;
+        }
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .feedback.correct {
+            background-color: #d5f5e3;
+            color: #27ae60;
+            display: block;
+        }
+        .feedback.incorrect {
+            background-color: #fadbd8;
+            color: #c0392b;
+            display: block;
+        }
+        .btn-next {
+            display: none;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .btn-next:hover {
+            background-color: #2980b9;
+        }
+
+        /* Animación de Explosión */
+        #explosion-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(200, 0, 0, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        .explosion-icon {
+            font-size: 150px;
+            margin: 0;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-5px, 0, 0); }
+            20%, 80% { transform: translate3d(5px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-15px, 0, 0) rotate(-5deg); }
+            40%, 60% { transform: translate3d(15px, 0, 0) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⚡ Cuestionario de Motores Eléctricos ⚡</h1>
+    
+    <div class="quiz-container">
+        <div id="question-text" class="question">Cargando pregunta...</div>
+        <div id="options-container"></div>
+        <div id="feedback-message" class="feedback"></div>
+        <button id="next-btn" class="btn-next" onclick="nextQuestion()">Siguiente Pregunta</button>
+    </div>
+
+    <div id="explosion-screen">
+        <div class="explosion-icon">💥🔥</div>
+        <h2>¡BOOM! CIRCUITO SOBRECARGADO</h2>
+        <p>Has conectado algo mal...</p>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. Al energizar un motor monofásico, este no genera el giro por sí solo. El motor se queda estancado emitiendo un zumbido y comienza a sobrecalentarse. Para solucionar esta falta de torque inicial, se debe añadir un capacitor de arranque. ¿Cómo debe realizarse la conexión?",
+                options: [
+                    { text: "A) Conectar el capacitor en paralelo directo entre las líneas de alimentación (Fase y Neutro).", correct: false, feedback: "Incorrecto. No crea el desfase necesario en el devanado auxiliar para arrancar el motor." },
+                    { text: "B) Conectar el capacitor en serie con el devanado de arranque del motor.", correct: true, feedback: "Correcto. Desfasa la corriente en el devanado auxiliar, simulando una segunda fase que genera el campo giratorio." },
+                    { text: "C) Conectar una terminal del capacitor al devanado de marcha y la otra a la carcasa metálica de tierra.", correct: false, feedback: "Incorrecto. Desvía la corriente directamente hacia la estructura del motor, provocando una falla a tierra instantánea." }
+                ]
+            },
+            {
+                question: "2. Se terminó de conectar un motor monofásico para un extractor de aire, pero al encenderlo se observa que gira en sentido contrario e introduce aire en lugar de extraerlo. ¿Qué modificación se debe hacer en la bornera para invertir el sentido de rotación?",
+                options: [
+                    { text: "A) Intercambiar la Fase por el Neutro en el interruptor principal de alimentación.", correct: false, feedback: "Incorrecto. En corriente alterna monofásica, invertir las líneas de entrada no altera el sentido de giro." },
+                    { text: "B) Intercambiar entre sí los cables de conexión del devanado de arranque.", correct: true, feedback: "Correcto. Cambia la dirección del campo magnético inicial, obligando al rotor a girar en sentido opuesto." },
+                    { text: "C) Desconectar el capacitor de arranque y dejar el motor operando únicamente con el devanado de marcha.", correct: false, feedback: "Incorrecto. El motor pierde la capacidad de arrancar solo y se quedará estancado emitiendo un zumbido." }
+                ]
+            },
+            {
+                question: "3. Un motor monofásico arranca con éxito, pero después de operar continuamente por un par de minutos, el capacitor de arranque explota dentro de la caja de bornes. ¿Qué error se cometió al diseñar el circuito?",
+                options: [
+                    { text: "A) El capacitor se conectó invertido respecto a la Fase y el Neutro de la línea.", correct: false, feedback: "Incorrecto. Los capacitores para corriente alterna no tienen polaridad; operan en cualquiera de las líneas." },
+                    { text: "B) Se omitió conectar el interruptor centrífugo en serie con el capacitor de arranque.", correct: true, feedback: "Correcto. Estos capacitores solo deben trabajar 2 o 3 segundos. Si no se desconectan al arrancar, explotan." },
+                    { text: "C) Se utilizó un capacitor permanente en lugar de uno electrolítico de arranque.", correct: false, feedback: "Incorrecto. Un capacitor permanente resiste el trabajo continuo; el error fue dejar conectado uno de arranque." }
+                ]
+            },
+            {
+                question: "4. Se requiere instalar un motor bifásico que cuenta con 4 hilos de salida (dos devanados independientes). La red disponible ofrece Línea 1, Línea 2 y un Neutro común. ¿Cómo se deben distribuir las conexiones?",
+                options: [
+                    { text: "A) Conectar una terminal del primer devanado a L1, una terminal del segundo devanado a L2, y unir las dos terminales restantes al Neutro.", correct: true, feedback: "Correcto. Cada devanado aprovecha el voltaje independiente y el desfase natural de 90 grados para girar estable." },
+                    { text: "B) Unir los inicios de ambos devanados a L1, los finales a L2, dejando la línea de Neutro completamente aislada.", correct: false, feedback: "Incorrecto. Alimenta ambos devanados bajo la misma fase, anulando el desfase necesario para generar la rotación." },
+                    { text: "C) Conectar los dos devanados en serie directamente entre la Línea 1 y la Línea 2, sin usar el Neutro.", correct: false, feedback: "Incorrecto. El voltaje total se dividirá entre las dos bobinas, reduciendo drásticamente la fuerza del motor." }
+                ]
+            },
+            {
+                question: "5. Debes conectar un motor trifásico estándar de 6 bornes en una red industrial de alta tensión a 440V. ¿Cómo debes configurar los puentes mecánicos en la bornera para proteger los devanados del motor?",
+                options: [
+                    { text: "A) Colocar tres puentes metálicos de forma vertical uniendo los bornes superiores con los inferiores.", correct: false, feedback: "Incorrecto. Es la conexión Triángulo. Los 440V directos generarán una sobrecorriente que quemará los devanados." },
+                    { text: "B) Instalar un puente horizontal que una los tres bornes superiores y conectar las tres líneas (L1-L2-L3) en los bornes inferiores.", correct: true, feedback: "Correcto. Es la conexión Estrella. Divide el voltaje de la red entre las bobinas para que operen seguras." },
+                    { text: "C) Retirar todos los puentes mecánicos de la bornera y conectar las tres fases directamente en los bornes superiores.", correct: false, feedback: "Incorrecto. El circuito se queda abierto, la corriente no circulará y el motor no encenderá." }
+                ]
+            },
+            {
+                question: "6. Una banda transportadora industrial impulsada por un motor trifásico está girando en sentido inverso. ¿Qué cambio se debe ejecutar en las líneas de alimentación para corregir el giro de la banda?",
+                options: [
+                    { text: "A) Desconectar por completo una de las tres fases en el interruptor principal y arrancar el motor con solo dos líneas activas.", correct: false, feedback: "Incorrecto. Operar con una fase abierta bloquea el rotor y quema rápidamente los devanados por calor." },
+                    { text: "B) Rotar la secuencia de las tres fases al mismo tiempo (L1 pasa a L2, L2 a L3, y L3 a L1).", correct: false, feedback: "Incorrecto. Al mover las tres líneas en el mismo orden cíclico, el motor mantendrá exactamente el mismo giro." },
+                    { text: "C) Intercambiar la posición de únicamente dos de las tres fases de alimentación (por ejemplo, cambiar L1 por L2).", correct: true, feedback: "Correcto. Modificar el orden de solo dos fases invierte la rotación del campo magnético y cambia el giro al instante." }
+                ]
+            },
+            {
+                question: "7. Te piden conectar un motor monofásico para un sistema de aire acondicionado. Este motor debe mantener una fuerza constante durante horas sin apagarse. ¿Cómo debes conectar el capacitor permanente para que ayude al motor durante todo su ciclo de trabajo?",
+                options: [
+                    { text: "A) Conectarlo en serie con un interruptor centrífugo para que se apague automáticamente a los 3 segundos del arranque.", correct: false, feedback: "Incorrecto. Si el interruptor lo apaga, el motor perderá el desfase necesario para mantener su fuerza constante durante el funcionamiento continuo." },
+                    { text: "B) Conectarlo de forma fija entre la línea de alimentación y el devanado auxiliar.", correct: true, feedback: "Correcto. Los capacitores de marcha o permanentes están diseñados para quedarse conectados todo el tiempo, optimizando el rendimiento del motor mientras trabaja." },
+                    { text: "C) Conectarlo uniendo el devanado de marcha directamente con el tornillo de tierra física del chasis.", correct: false, feedback: "Incorrecto. No conectarás el capacitor al circuito eléctrico, sino que desviarás la energía hacia la estructura metálica del motor." }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const nextBtn = document.getElementById('next-btn');
+        const explosionScreen = document.getElementById('explosion-screen');
+
+        function loadQuestion() {
+            // Limpiar estado anterior
+            feedbackMessage.className = 'feedback';
+            feedbackMessage.innerText = '';
+            nextBtn.style.display = 'none';
+            optionsContainer.innerHTML = '';
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerText = option.text;
+                div.onclick = () => checkAnswer(option, div);
+                optionsContainer.appendChild(div);
+            });
+        }
+
+        function checkAnswer(option, optionDiv) {
+            // Deshabilitar clics adicionales
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => opt.style.pointerEvents = 'none');
+
+            feedbackMessage.innerText = option.feedback;
+
+            if (option.correct) {
+                optionDiv.style.backgroundColor = '#d5f5e3';
+                optionDiv.style.borderColor = '#27ae60';
+                feedbackMessage.className = 'feedback correct';
+                nextBtn.style.display = 'block';
+            } else {
+                optionDiv.style.backgroundColor = '#fadbd8';
+                optionDiv.style.borderColor = '#c0392b';
+                feedbackMessage.className = 'feedback incorrect';
+                triggerExplosion();
+            }
+        }
+
+        function triggerExplosion() {
+            explosionScreen.style.display = 'flex';
+            explosionScreen.classList.add('shake');
+            
+            // Ocultar la explosión después de 2.5 segundos
+            setTimeout(() => {
+                explosionScreen.style.display = 'none';
+                explosionScreen.classList.remove('shake');
+                nextBtn.style.display = 'block'; // Permitir avanzar incluso si se equivocó
+            }, 2500);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                questionText.innerText = "¡Felicidades! Has completado el cuestionario.";
+                optionsContainer.innerHTML = "<p style='text-align:center;'>Has revisado todas las conexiones sin volar la fábrica entera (espero). ¡Buen trabajo!</p>";
+                feedbackMessage.style.display = 'none';
+                nextBtn.style.display = 'none';
+            }
+        }
+
+        // Iniciar el cuestionario
+        loadQuestion();
+    </script>
+</body>
+</html>
